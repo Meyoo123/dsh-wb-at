@@ -1,0 +1,72 @@
+{
+  "manifest_version": 3,
+  "name": "dsh-wb-at",
+  "version": "0.3.0",
+  "description": "1688 详情读取，结果发送到 dsh-wb-at 采集页（工作台未启动时保存到本机）。",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads",
+    "storage",
+    "alarms",
+    "declarativeNetRequest"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "alicdn_referer",
+        "enabled": true,
+        "path": "dnr-alicdn.json"
+      }
+    ]
+  },
+  "host_permissions": [
+    "*://*.1688.com/*",
+    "*://*.alicdn.com/*",
+    "*://*.mmcdn.cn/*",
+    "*://*.aliyuncs.com/*",
+    "*://*.alibaba.com/*",
+    "*://*.taobaocdn.com/*",
+    "http://127.0.0.1:3000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "icons": {
+    "16": "assets/icon-16.png",
+    "32": "assets/icon-32.png",
+    "48": "assets/icon-48.png",
+    "128": "assets/icon-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.1688.com/*"],
+      "css": ["style.css"],
+      "js": ["collection-contract.js", "save-local.js", "content.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "plugin-collect.html",
+        "plugin-collect.js",
+        "plugin-collect.css",
+        "assets/icon-128.png",
+        "assets/platform-ozon.png",
+        "assets/platform-wildberries.png"
+      ],
+      "matches": ["*://*.1688.com/*"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "采集当前 1688 详情",
+    "default_icon": {
+      "16": "assets/icon-16.png",
+      "32": "assets/icon-32.png",
+      "48": "assets/icon-48.png",
+      "128": "assets/icon-128.png"
+    }
+  }
+}

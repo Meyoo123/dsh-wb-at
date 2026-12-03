@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "dsh-wb-at",
+    "description": "本地跨境商品采集与上架工作台：采集箱、AI 文案、定价、上品管理。采集在浏览器（采集插件）完成，数据落本地 localhost:3000。",
+    "detail": "docs/DETAIL.md"
+  }
+}

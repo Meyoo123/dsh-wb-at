@@ -1,0 +1,47 @@
+{
+  "name": "dsh-wb-at",
+  "version": "1.0.7",
+  "description": "1688 采集到 Wildberries 上架的本地工作台。装上后在本机启动工作台，采集、加工、上品、在售和货盘都在 DSH 里完成。",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.1.7-rc.1 <0.3.0-0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "prompts",
+    "cordis.patch.yml",
+    "locale",
+    "icon.svg",
+    "LICENSE",
+    "README.md",
+    "workbench",
+    "!workbench/data",
+    "!workbench/data/**",
+    "!workbench/.staged-for-pack",
+    "FBS挖矿"
+  ],
+  "scripts": {
+    "prepack": "node scripts/stage-release.mjs",
+    "postpack": "node scripts/unstage-release.mjs"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  }
+}

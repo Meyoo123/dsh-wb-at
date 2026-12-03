@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>精细采集</title>
+  <link rel="stylesheet" href="plugin-collect.css">
+</head>
+<body>
+  <div class="fine-app" id="app">
+    <header class="fine-head" data-drag-handle>
+      <div class="fine-head-main">
+        <h1>精细采集</h1>
+        <button type="button" class="chip is-active" data-platform="ozon">
+          <img alt="" data-icon="ozon">OZON
+        </button>
+        <button type="button" class="chip" data-platform="wildberries">
+          <img alt="" data-icon="wb">WB
+        </button>
+      </div>
+      <p class="fine-sub" id="fine-sub">正在读取当前商品、规格及媒体素材…</p>
+      <button type="button" class="fine-close" data-action="close" aria-label="关闭">×</button>
+    </header>
+    <div class="fine-body" id="fine-body">
+      <p class="fine-status" id="fine-status">正在读取当前商品、规格及媒体素材…</p>
+    </div>
+    <footer class="fine-foot">
+      <p>未提交配置仅保留在当前商品页，刷新或关窗后丢失。</p>
+      <div class="fine-foot-actions">
+        <button type="button" class="btn-ghost" data-action="close">取消</button>
+        <button type="button" class="btn-gold" data-action="save" disabled>采集</button>
+      </div>
+    </footer>
+  </div>
+  <script src="plugin-collect.js"></script>
+</body>
+</html>

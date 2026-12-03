@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "requestHeaders": [
+        { "header": "Referer", "operation": "set", "value": "https://detail.1688.com/" }
+      ]
+    },
+    "condition": {
+      "requestDomains": ["alicdn.com", "mmcdn.cn", "aliyuncs.com", "alibaba.com", "taobaocdn.com"],
+      "resourceTypes": ["xmlhttprequest", "image", "other"]
+    }
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "dsh-wb-at",
+    "description": "Local cross-border product collection & listing workbench: collection bin, AI copywriting, pricing, and ready-to-list management. Collection happens in the browser; data lands at localhost:3000.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>黄金矿工 · 本地 ERP</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="app">
+  <!-- 左侧导航 -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">矿</div>
+      <div class="brand-text">
+        <strong>黄金矿工 · 本地版</strong>
+        <span>跨境采集 → 加工 → 上架</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-view="collect">
+        <span class="nav-icon">◱</span><span class="nav-label">采集箱</span><b class="nav-count" id="nav-count-collect">0</b>
+      </button>
+      <button class="nav-item" data-view="process">
+        <span class="nav-icon">⚙</span><span class="nav-label">加工箱</span><b class="nav-count" id="nav-count-process">0</b>
+      </button>
+      <button class="nav-item" data-view="ready">
+        <span class="nav-icon">⤴</span><span class="nav-label">待上架</span><b class="nav-count" id="nav-count-ready">0</b>
+      </button>
+      <button class="nav-item locked" data-view="online">
+        <span class="nav-icon">☰</span><span class="nav-label">在线商品</span><em>待开发</em>
+      </button>
+      <button class="nav-item locked" data-view="watch">
+        <span class="nav-icon">◈</span><span class="nav-label">防跟卖</span><em>待开发</em>
+      </button>
+      <button class="nav-item locked" data-view="analytics">
+        <span class="nav-icon">▤</span><span class="nav-label">数据分析</span><em>待开发</em>
+      </button>
+      <button class="nav-item" data-view="settings">
+        <span class="nav-icon">⚒</span><span class="nav-label">设置</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <button id="plugin-badge" class="badge badge-err">检测插件中…</button>
+      <button id="refresh-btn" class="btn btn-ghost btn-block">刷新数据</button>
+    </div>
+  </aside>
+
+  <!-- 主区 -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <h1 id="view-title">采集箱</h1>
+        <p id="view-subtitle">把 1688 / 淘宝 / 拼多多的商品链接采进本地库</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="chip" id="server-chip">本地服务</span>
+        <span class="chip" id="ai-chip">AI 检测中</span>
+      </div>
+    </header>
+
+    <!-- 视图：采集箱 -->
+    <section class="view" id="view-collect">
+      <div class="collect-layout">
+        <div class="panel panel-input">
+          <div class="panel-head"><h2>① 采集商品</h2></div>
+          <div class="panel-body">
+            <p class="hint">支持淘宝 / 天猫 / 1688 / 拼多多 / 亚马逊 / Wildberries / Ozon 的商品详情页链接。采集由本地 Chrome 插件在你已登录的店铺页面中执行，一次最多 50 条。</p>
+
+            <div class="field">
+              <label>目标平台上架</label>
+              <div class="checkbox-row">
+                <label class="checkbox"><input type="checkbox" name="marketplace" value="ozon" checked> Ozon</label>
+                <label class="checkbox"><input type="checkbox" name="marketplace" value="wildberries" checked> Wildberries</label>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="urls">商品链接（每行一条）</label>
+              <textarea id="urls" rows="8" placeholder="https://detail.1688.com/offer/xxxxxxxxxx.html&#10;https://item.taobao.com/item.htm?id=xxxxxxxx&#10;https://www.wildberries.ru/catalog/xxxxxxxx/detail.aspx"></textarea>
+            </div>
+
+            <div class="row-between">
+              <span class="muted" id="url-count">0 条</span>
+              <div class="row-actions">
+                <button id="paste-btn" class="btn btn-ghost">从剪贴板粘贴</button>
+                <button id="clear-btn" class="btn btn-ghost">清空</button>
+              </div>
+            </div>
+
+            <button id="start-btn" class="btn btn-primary btn-block">开始采集</button>
+            <div id="start-msg" class="muted small"></div>
+
+            <div id="batch-area" class="batch hidden">
+              <div class="row-between">
+                <strong>采集进度</strong>
+                <span class="muted small" id="batch-id"></span>
+              </div>
+              <div class="muted small" id="batch-summary"></div>
+              <div class="batch-rows" id="batch-rows"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel panel-library">
+          <div class="panel-head">
+            <h2>② 采集箱</h2>
+            <div class="library-tools">
+              <input id="search-input" class="input" type="search" placeholder="搜索标题 / 链接 / 俄语标题">
+              <select id="filter-marketplace" class="input">
+                <option value="">全部目标平台</option>
+                <option value="ozon">Ozon</option>
+                <option value="wildberries">Wildberries</option>
+              </select>
+              <select id="filter-source" class="input">
+                <option value="">全部来源平台</option>
+                <option value="1688">1688</option>
+                <option value="taobao">淘宝</option>
+                <option value="tmall">天猫</option>
+                <option value="pdd">拼多多</option>
+                <option value="amazon">亚马逊</option>
+                <option value="ozon">Ozon</option>
+                <option value="wildberries">Wildberries</option>
+              </select>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="stats" id="stats"></div>
+            <div class="product-grid" id="product-grid"></div>
+            <div class="empty" id="list-empty">还没有采集任何商品。左侧粘贴链接后点击「开始采集」。</div>
+          </div>
+        </div>
+
+        <div class="panel panel-detail">
+          <div class="panel-head"><h2>③ 采集详情</h2></div>
+          <div class="panel-body">
+            <div class="empty" id="detail-empty">点击中间采集箱中的商品查看详情</div>
+            <div id="detail-body" class="hidden">
+              <img id="detail-cover" class="detail-cover hidden" alt="">
+              <div id="detail-title" class="detail-title"></div>
+              <div class="detail-tags" id="detail-tags"></div>
+              <a id="detail-link" class="link" href="#" target="_blank" rel="noreferrer">原始链接</a>
+
+              <div class="kv-grid">
+                <div class="kv"><span>采购价</span><b id="detail-price">—</b></div>
+                <div class="kv"><span>SKU</span><b id="detail-sku">—</b></div>
+                <div class="kv"><span>主图</span><b id="detail-images">—</b></div>
+                <div class="kv"><span>详情图</span><b id="detail-dimages">—</b></div>
+                <div class="kv"><span>视频</span><b id="detail-videos">—</b></div>
+                <div class="kv"><span>采集时间</span><b id="detail-time">—</b></div>
+              </div>
+
+              <div class="detail-section"><h3>规格明细</h3><div id="detail-skus" class="sku-table"></div></div>
+              <div class="detail-section"><h3>图片</h3><div id="detail-gallery" class="gallery"></div></div>
+
+              <div class="detail-actions">
+                <button id="to-process-btn" class="btn btn-primary">去加工这条</button>
+                <button id="delete-btn" class="btn btn-danger">删除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 视图：加工箱 -->
+    <section class="view hidden" id="view-process">
+      <div class="process-layout">
+        <div class="panel panel-process-list">
+          <div class="panel-head">
+            <h2>加工队列</h2>
+            <select id="process-filter" class="input">
+              <option value="">全部状态</option>
+              <option value="collected">待加工</option>
+              <option value="processing">加工中</option>
+              <option value="ready">可上架</option>
+            </select>
+          </div>
+          <div class="panel-body"><div id="process-list" class="process-items"></div></div>
+        </div>
+
+        <div class="panel panel-process-editor">
+          <div class="panel-body">
+            <div class="empty" id="process-empty">从左侧选择一条商品开始加工</div>
+            <div id="process-body" class="hidden">
+              <div class="editor-head">
+                <img id="pe-cover" class="pe-cover" alt="">
+                <div class="pe-meta">
+                  <div id="pe-title" class="pe-title"></div>
+                  <div class="pe-tags" id="pe-tags"></div>
+                  <div class="readiness" id="pe-readiness"></div>
+                </div>
+                <div class="pe-actions">
+                  <button id="pe-generate" class="btn btn-primary">生成俄语文案</button>
+                  <button id="pe-save" class="btn">保存加工结果</button>
+                </div>
+              </div>
+
+              <nav class="tabs" id="pe-tabs">
+                <button class="tab active" data-tab="copy">文案</button>
+                <button class="tab" data-tab="images">图片</button>
+                <button class="tab" data-tab="skus">SKU</button>
+                <button class="tab" data-tab="pricing">定价</button>
+              </nav>
+
+              <div class="tab-panel" id="panel-copy">
+                <div class="field">
+                  <label>卖家额外要求（可选，会并入提示词）</label>
+                  <input id="ai-hint" class="input" placeholder="例如：主打学生党，价格带 800-1200 卢布">
+                </div>
+                <div class="row-between">
+                  <span class="muted small" id="copy-status">尚未生成文案</span>
+                  <button id="copy-generate" class="btn btn-primary">生成 / 重新生成</button>
+                </div>
+                <div class="field"><label>俄语标题（≤60 字符）</label><input id="copy-title-ru" class="input"></div>
+                <div class="field"><label>标题中文回译</label><input id="copy-title-zh" class="input" readonly></div>
+                <div class="field"><label>俄语描述</label><textarea id="copy-description-ru" rows="8"></textarea></div>
+                <div class="field"><label>俄语卖点（一行一条）</label><textarea id="copy-bullets-ru" rows="5"></textarea></div>
+                <div class="field"><label>俄语关键词（逗号分隔）</label><textarea id="copy-keywords-ru" rows="4"></textarea></div>
+                <div class="field"><label>类目推测</label><input id="copy-category" class="input"></div>
+                <div class="field"><label>模型说明（中文）</label><textarea id="copy-notes-zh" rows="3"></textarea></div>
+              </div>
+
+              <div class="tab-panel hidden" id="panel-images">
+                <div class="row-between">
+                  <span class="muted small" id="image-status"></span>
+                  <select id="image-preset" class="input">
+                    <option value="10">主图取前 10 张</option>
+                    <option value="6">主图取前 6 张</option>
+                    <option value="all">主图全选</option>
+                    <option value="none">全部取消</option>
+                  </select>
+                </div>
+                <h3 class="section-title">主图候选</h3>
+                <div id="image-main-grid" class="pick-grid"></div>
+                <h3 class="section-title">详情图候选</h3>
+                <div id="image-detail-grid" class="pick-grid"></div>
+              </div>
+
+              <div class="tab-panel hidden" id="panel-skus">
+                <div class="row-between">
+                  <span class="muted small" id="sku-status"></span>
+                  <div class="row-actions">
+                    <button class="btn btn-ghost" data-sku-action="all">全选</button>
+                    <button class="btn btn-ghost" data-sku-action="none">全不选</button>
+                  </div>
+                </div>
+                <div class="sku-edit-head">
+                  <span></span><span>规格</span><span>采购价</span><span>上架价（₽）</span><span>库存</span>
+                </div>
+                <div id="sku-edit-rows"></div>
+              </div>
+
+              <div class="tab-panel hidden" id="panel-pricing">
+                <div class="pricing-grid">
+                  <div class="field"><label>采购价（¥）</label><input id="pr-purchase" class="input" type="number" step="0.01"></div>
+                  <div class="field"><label>汇率（1 ₽ = ? ¥）</label><input id="pr-rate" class="input" type="number" step="0.0001"></div>
+                  <div class="field"><label>平台佣金 %</label><input id="pr-commission" class="input" type="number" step="0.5"></div>
+                  <div class="field"><label>支付通道 %</label><input id="pr-acquiring" class="input" type="number" step="0.5"></div>
+                  <div class="field"><label>广告摊销 %</label><input id="pr-ads" class="input" type="number" step="0.5"></div>
+                  <div class="field"><label>物流（¥/件）</label><input id="pr-logistics" class="input" type="number" step="0.5"></div>
+                  <div class="field"><label>包材（¥/件）</label><input id="pr-packaging" class="input" type="number" step="0.5"></div>
+                  <div class="field"><label>目标净利 %</label><input id="pr-margin" class="input" type="number" step="1"></div>
+                </div>
+                <div class="row-actions">
+                  <button id="pr-calc" class="btn btn-primary">计算建议售价</button>
+                  <button id="pr-apply" class="btn">应用到全部选中的 SKU</button>
+                </div>
+                <div id="pr-result" class="price-result"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 视图：设置 -->
+    <section class="view hidden" id="view-settings">
+      <div class="panel settings-panel">
+        <div class="panel-head"><h2>设置</h2></div>
+        <div class="panel-body">
+          <h3 class="section-title">文案模型</h3>
+          <div class="pricing-grid">
+            <div class="field"><label>模型</label><input id="set-model" class="input" placeholder="deepseek-chat"></div>
+            <div class="field"><label>接口地址</label><input id="set-baseurl" class="input" placeholder="https://api.deepseek.com"></div>
+            <div class="field"><label>API Key（留空则沿用 DSH 已配置的密钥）</label><input id="set-apikey" class="input" type="password" placeholder="不填 = 使用 DSH 凭据"></div>
+          </div>
+          <p class="hint" id="set-key-state"></p>
+
+          <h3 class="section-title">定价默认值</h3>
+          <div class="pricing-grid">
+            <div class="field"><label>汇率（1 ₽ = ? ¥）</label><input id="set-rate" class="input" type="number" step="0.0001"></div>
+            <div class="field"><label>平台佣金 %</label><input id="set-commission" class="input" type="number" step="0.5"></div>
+            <div class="field"><label>支付通道 %</label><input id="set-acquiring" class="input" type="number" step="0.5"></div>
+            <div class="field"><label>广告摊销 %</label><input id="set-ads" class="input" type="number" step="0.5"></div>
+            <div class="field"><label>物流（¥/件）</label><input id="set-logistics" class="input" type="number" step="0.5"></div>
+            <div class="field"><label>包材（¥/件）</label><input id="set-packaging" class="input" type="number" step="0.5"></div>
+            <div class="field"><label>目标净利 %</label><input id="set-margin" class="input" type="number" step="1"></div>
+            <div class="field"><label>售价取整（₽）</label><input id="set-rounding" class="input" type="number" step="1"></div>
+          </div>
+
+          <div class="row-actions">
+            <button id="settings-save" class="btn btn-primary">保存设置</button>
+          </div>
+
+          <h3 class="section-title">路线图</h3>
+          <ul class="roadmap">
+            <li class="done">M1 骨架：采集箱 / 加工箱 / 设置 / 本地库</li>
+            <li class="done">M2 文案：俄语标题 / 描述 / 卖点 / 关键词 / 类目推测</li>
+            <li>M3 图片：AI 主图生成、图片翻译、3:4 裁切、水印</li>
+            <li>M4 定价：批量算价、价格带上架策略</li>
+            <li>M5 上架：Wildberries API 建卡、属性映射、库存价格同步</li>
+            <li>M6 运营：订单 / 库存 / 防跟卖 / 数据看板</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 视图：占位 -->
+    <section class="view hidden" id="view-placeholder">
+      <div class="panel">
+        <div class="panel-body">
+          <div class="empty big" id="placeholder-text">该模块尚未开发</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/dashboard.js"></script>
+<script src="/process.js"></script>
+</body>
+</html>
